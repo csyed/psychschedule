@@ -1,31 +1,27 @@
-# Fly.io configuration for the HCA Psychiatry Call Schedule app.
+# fly.toml app configuration file generated for psychschedule on 2026-06-13T21:23:16Z
 #
-# - Uses a small persistent volume so the SQLite database survives deploys
-#   and restarts.
-# - auto_stop_machines/auto_start_machines means the app will spin down
-#   when nobody's using it (saving money) and automatically spin back up
-#   within a few seconds when someone visits — much faster than typical
-#   "free tier" cold starts on other platforms.
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
 
-app = "psychschedule"
-primary_region = "ams"
+app = 'psychschedule'
+primary_region = 'iad'
 
 [build]
 
 [env]
-  DB_FILE = "/data/schedule.db"
+  DB_FILE = '/data/schedule.db'
 
 [[mounts]]
-  source = "schedule_data"
-  destination = "/data"
+  source = 'schedule_data'
+  destination = '/data'
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  size = 'shared-cpu-1x'
+  memory = '256mb'
