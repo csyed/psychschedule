@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HCA Florida West — Psychiatry Call Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1f3a;--teal:#1a6b6b;--teal-light:#2a8a8a;
+  --cream:#f6f7f9;--white:#fff;--border:#dde2ea;--border-strong:#c5cdd8;
+  --text-primary:#0d1b2e;--text-secondary:#4a5568;--text-muted:#8896a9;
+  --gold:#c9933a;--gold-light:#fdf3e3;--danger:#c0392b;--danger-bg:#fff5f5;
+  --success:#1a6b4a;--info:#1a4a6b;--edit-orange:#d9621e;
+  --admin-purple:#5b21b6;--admin-purple-light:#7c3aed;
+  --font-ui:'DM Sans',sans-serif;--font-mono:'DM Mono',monospace;--font-head:'Playfair Display',serif;
+  --radius-sm:4px;--radius:8px;--radius-lg:12px;
+  --shadow-sm:0 1px 3px rgba(11,31,58,.07);
+  --shadow:0 4px 12px rgba(11,31,58,.09);
+  --shadow-lg:0 12px 32px rgba(11,31,58,.12);
+}
+body{font-family:var(--font-ui);font-size:13px;line-height:1.5;background:var(--cream);color:var(--text-primary);min-height:100vh}
+/* LOCK SCREEN */
+#lockScreen{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:999}
+#lockScreen.hidden{display:none!important}
+.lock-card{background:var(--white);border-radius:var(--radius-lg);padding:36px 32px;width:340px;box-shadow:var(--shadow-lg)}
+.lock-logo{width:52px;height:52px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.lock-title{font-family:var(--font-head);font-size:20px;font-weight:600;text-align:center;margin-bottom:4px}
+.lock-sub{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:24px;line-height:1.5}
+/* MODE BANNERS */
+.mode-banner{display:none;text-align:center;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:6px 16px}
+body.edit-mode .mode-banner.edit-b{display:block;background:var(--edit-orange);color:#fff}
+body.admin-mode .mode-banner.admin-b{display:block;background:var(--admin-purple);color:#fff}
+/* APP BAR */
+.app-bar{background:var(--navy);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .25s}
+body.edit-mode .app-bar{background:#7a2d00}
+body.admin-mode .app-bar{background:#3b0d8a}
+.app-bar-brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-logo{width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-name{font-family:var(--font-head);font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:.08em;text-transform:uppercase;margin-top:1px;white-space:nowrap}
+.mode-badge{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:10px;margin-left:8px;display:none}
+body.edit-mode .mode-badge.edit-badge{display:inline-block;background:rgba(255,255,255,.2);color:#fff}
+body.admin-mode .mode-badge.admin-badge{display:inline-block;background:rgba(255,255,255,.25);color:#fff;border:1px solid rgba(255,255,255,.4)}
+/* NAV */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);display:flex;padding:0 20px;gap:2px;overflow-x:auto}
+.tab{padding:12px 16px 11px;cursor:pointer;font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--text-muted);border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.tab:hover{color:var(--text-primary)}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+body.edit-mode .tab.active{color:var(--edit-orange);border-bottom-color:var(--edit-orange)}
+body.admin-mode .tab.active{color:var(--admin-purple);border-bottom-color:var(--admin-purple)}
+.tab .req-badge{background:var(--danger);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;margin-left:2px;display:none}
+body.admin-mode .tab .req-badge{display:inline-block}
+/* BTNS */
+.btn{padding:7px 13px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-family:var(--font-ui);font-size:12px;font-weight:500;border-radius:var(--radius-sm);display:flex;align-items:center;gap:6px;transition:background .15s;white-space:nowrap;flex-shrink:0}
+.btn:hover{background:rgba(255,255,255,.2)}
+.ibtn{padding:6px 12px;border:1px solid var(--border-strong);background:var(--white);color:var(--text-primary);cursor:pointer;font-family:var(--font-ui);font-size:12px;font-weight:500;border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:5px;transition:all .15s}
+.ibtn:hover{border-color:var(--teal);color:var(--teal)}
+.ibtn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ibtn-teal:hover{background:var(--teal-light);color:#fff}
+.ibtn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+.ibtn-danger:hover{background:#a93226;color:#fff}
+.ibtn-purple{background:var(--admin-purple);color:#fff;border-color:var(--admin-purple)}
+.ibtn-purple:hover{background:var(--admin-purple-light);color:#fff}
+.ibtn-success{background:var(--success);color:#fff;border-color:var(--success)}
+.ibtn-sm{padding:4px 9px;font-size:11px}
+.ibtn-icon{padding:6px 8px}
+/* CONTENT */
+.content{padding:20px;max-width:1400px}
+.content.hidden{display:none!important}
+/* CALENDAR */
+.cal-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.cal-toolbar .month-label{font-family:var(--font-head);font-size:18px;font-weight:600;min-width:160px;color:var(--text-primary)}
+.calendar-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden}
+.calendar{width:100%;border-collapse:collapse}
+.calendar thead{background:var(--navy);transition:background .25s}
+body.edit-mode .calendar thead{background:#7a2d00}
+body.admin-mode .calendar thead{background:#3b0d8a}
+.calendar th{padding:10px 4px;text-align:center;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.cal-cell{height:100%;min-height:90px;padding:6px 7px;cursor:pointer;transition:background .12s;position:relative;box-sizing:border-box}
+.calendar td{border:1px solid var(--border);padding:0;vertical-align:top;width:14.28%;height:90px}
+.cal-cell:hover{background:#eef2f8}
+body.edit-mode .cal-cell:not(.om):hover{background:#fff4ee}
+body.admin-mode .cal-cell:not(.om):hover{background:#f3eeff}
+.cal-cell.om{background:#f9f9f9;opacity:.35;pointer-events:none}
+.cal-cell.we{background:#f7f9fc}
+.cal-cell.hol{background:var(--gold-light)}
+.day-num{font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px;display:flex;justify-content:space-between;align-items:flex-start}
+.hol-tag{font-size:7px;background:var(--gold);color:#fff;padding:1px 4px;border-radius:3px;font-weight:600}
+.tier-lbl{font-size:8px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-top:3px;margin-bottom:1px;display:block}
+.badge{font-size:10px;font-weight:500;padding:2px 6px;border-radius:3px;margin-bottom:1px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.none-badge{background:var(--cream);color:var(--text-muted);font-style:italic;border:1px dashed var(--border-strong)}
+.bkp-label{font-size:8px;color:var(--text-muted);font-style:italic;display:block;margin-top:1px}
+.pending-dot{display:none;width:7px;height:7px;background:var(--gold);border-radius:50%;position:absolute;top:5px;right:5px;border:1.5px solid #fff}
+/* VACATION */
+.vac-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.section-title{font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--text-primary)}
+.block-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow-sm);transition:box-shadow .18s}
+.block-card:hover{box-shadow:var(--shadow)}
+.block-head{padding:12px 16px;background:var(--cream);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.block-head-left{display:flex;align-items:center;gap:10px}
+.block-num{font-size:11px;font-weight:700;background:var(--navy);color:#fff;padding:3px 8px;border-radius:4px;letter-spacing:.04em;transition:background .25s}
+body.edit-mode .block-num{background:#7a3a00}
+body.admin-mode .block-num{background:var(--admin-purple)}
+.block-dates{font-size:12px;color:var(--text-secondary);font-weight:500}
+.block-count{font-size:11px;color:var(--text-muted)}
+.block-body{padding:12px 16px}
+.vac-entry{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.vac-entry:last-child{border-bottom:none}
+.tier-pill{font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:.04em}
+.rot-pill{font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid var(--border-strong);color:var(--text-secondary);font-weight:500}
+.vac-dates{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.empty-block{color:var(--text-muted);font-size:12px;font-style:italic;padding:4px 0}
+/* STATUS */
+.status-chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.04em;white-space:nowrap}
+.status-pending{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.status-rejected{background:#fee2e2;color:#991b1b}
+/* ADMIN */
+.req-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.req-head{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.req-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.req-body{padding:12px 16px;font-size:12px;color:var(--text-secondary)}
+.req-meta{display:flex;gap:16px;font-size:11px;color:var(--text-muted);margin-top:6px;font-family:var(--font-mono)}
+.no-reqs{color:var(--text-muted);font-style:italic;font-size:13px;padding:20px 0;text-align:center}
+.admin-section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--admin-purple)}
+.admin-section-title{font-family:var(--font-head);font-size:18px;font-weight:600;color:var(--admin-purple);display:flex;align-items:center;gap:10px}
+body.edit-mode #tab-rotations .admin-section-head{border-bottom-color:var(--edit-orange)}
+body.edit-mode #tab-rotations .admin-section-title{color:var(--edit-orange)}
+.admin-count-pill{font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--admin-purple);color:#fff}
+/* STATS */
+.stats-section-head{font-family:var(--font-head);font-size:16px;font-weight:600;color:var(--text-primary);margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.stats-section-head:first-child{margin-top:0}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:8px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow-sm)}
+.stat-res{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.stat-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;padding:3px 0}
+.stat-label{color:var(--text-muted)}
+.stat-val{font-weight:600;font-family:var(--font-mono);font-size:12px}
+.stat-val.weekday{color:var(--info)}
+.stat-val.weekend{color:var(--teal)}
+.stat-val.total{color:var(--text-primary)}
+.stat-divider{border:none;border-top:1px dashed var(--border);margin:3px 0}
+/* ROTATION SCHEDULE GRID */
+.sched-wrap{overflow-x:auto;margin-bottom:16px}
+.sched-grid{display:grid;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;font-size:11px;background:var(--white);box-shadow:var(--shadow-sm)}
+.sched-header-cell{background:#3b0d8a;color:#fff;font-weight:700;font-size:10px;letter-spacing:.05em;padding:8px 4px;text-align:center;border-right:1px solid rgba(255,255,255,.15);border-bottom:1px solid var(--border)}
+body.edit-mode .sched-header-cell{background:#7a2d00}
+.sched-header-cell:last-child{border-right:none}
+.sched-name-cell{text-align:left;padding:7px 10px;font-weight:600;background:var(--cream);border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12px;white-space:nowrap}
+.sched-data-cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0;position:relative}
+.sched-data-cell:last-child{border-right:none}
+.sched-select{width:100%;height:100%;min-height:34px;border:none;background:transparent;font-family:var(--font-ui);font-size:10px;font-weight:600;cursor:pointer;padding:4px 2px;text-align:center;appearance:none;-webkit-appearance:none}
+.sched-select:focus{outline:2px solid var(--admin-purple);outline-offset:-2px}
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.settings-grid{grid-template-columns:1fr}}
+
+/* ── MOBILE RESPONSIVE ── */
+@media(max-width:600px){
+  /* App bar */
+  .app-bar{padding:0 12px;height:50px}
+  .brand-sub{display:none}
+  .brand-name{font-size:13px}
+  .brand-logo{width:26px;height:26px}
+  .app-bar-brand{gap:8px}
+  .btn{padding:5px 9px;font-size:11px}
+
+  /* Mode banner */
+  .mode-banner{font-size:10px;padding:5px 10px}
+
+  /* Tabs — scrollable pill row */
+  .tab-bar{padding:0 8px;gap:0}
+  .tab{padding:10px 10px 9px;font-size:11px;gap:4px}
+  .tab svg{width:12px;height:12px}
+
+  /* Content area */
+  .content{padding:10px 8px}
+
+  /* Calendar toolbar */
+  .cal-toolbar{gap:6px;margin-bottom:10px}
+  .cal-toolbar .month-label{font-size:15px;min-width:120px}
+  .jump-select{font-size:11px}
+
+  /* Calendar table — compact cells */
+  .calendar-card{border-radius:8px}
+  .calendar th{padding:6px 2px;font-size:9px;letter-spacing:.03em}
+  .calendar td{height:auto;min-height:0}
+  .cal-cell{min-height:60px;padding:3px 3px}
+  .day-num{font-size:10px;margin-bottom:2px}
+  .tier-lbl{font-size:7px;margin-top:2px;margin-bottom:0}
+  .badge{font-size:9px;padding:1px 4px;margin-bottom:0}
+  .hol-tag{font-size:6px}
+
+  /* Modals — full-screen bottom sheet */
+  .modal-bg{padding:0;align-items:flex-end}
+  .modal{border-radius:16px 16px 0 0;max-height:92dvh;overflow-y:auto;width:100%;max-width:100%;padding-top:28px}
+  .modal::before{content:'';display:block;width:36px;height:4px;background:var(--border-strong);border-radius:2px;margin:-16px auto 16px;position:sticky;top:8px}
+  .modal-header{padding:16px 16px 12px}
+  .modal-body{padding:0 16px 16px}
+
+  /* View day modal */
+  .view-table td{font-size:12px;padding:7px 8px}
+  .view-table .badge{font-size:11px}
+
+  /* Lock screen */
+  .lock-card{width:calc(100vw - 32px);padding:28px 20px}
+
+  /* Section titles */
+  .section-title{font-size:15px}
+  .admin-section-title{font-size:15px}
+
+  /* Settings grid */
+  .settings-grid{grid-template-columns:1fr}
+  .settings-section{margin-bottom:16px}
+
+  /* Vacation / block cards */
+  .block-head{padding:10px 12px}
+  .block-body{padding:10px 12px}
+
+  /* Stats grid */
+  .stats-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+
+  /* Buttons */
+  .ibtn{font-size:11px;padding:6px 10px}
+  .ibtn-sm{padding:4px 8px;font-size:10px}
+
+  /* Rotation schedule table — horizontal scroll */
+  .sched-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+  /* Field groups in modals */
+  .field-group{margin-top:10px}
+}
+
+.day-hd-short{display:none}
+.day-hd-full{display:inline}
+
+/* Extra small — very narrow phones */
+@media(max-width:380px){
+  .tab{padding:9px 7px 8px;font-size:10px}
+  .tab svg{display:none}
+  .cal-cell{min-height:48px;padding:2px}
+  .day-hd-full{display:none}
+  .day-hd-short{display:inline}
+  .tier-lbl{display:none}
+  .badge{font-size:8px;padding:1px 3px}
+  .day-num{font-size:10px}
+}
+.settings-section{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-sm)}
+.settings-h{font-family:var(--font-head);font-size:15px;font-weight:600;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text-primary);display:flex;align-items:center;justify-content:space-between}
+.pgy-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.item-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--cream);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:6px}
+/* MODALS */
+.modal-bg{position:fixed;inset:0;background:rgba(11,31,58,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-bg.hidden{display:none!important}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modal-in .18s ease}
+@keyframes modal-in{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-header{display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.modal-icon{width:34px;height:34px;background:var(--cream);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.modal-title{font-family:var(--font-head);font-size:16px;font-weight:600;color:var(--text-primary)}
+.modal-subtitle{font-size:11px;color:var(--text-muted);margin-top:1px}
+.field-group{margin-top:14px}
+.field-group label{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:5px}
+.field-group input,.field-group select{width:100%;padding:8px 11px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);font-family:var(--font-ui);font-size:13px;background:var(--cream);color:var(--text-primary);transition:border-color .15s;-webkit-appearance:none}
+.field-group input:focus,.field-group select:focus{outline:none;border-color:var(--teal);background:var(--white)}
+.field-hint{margin-top:10px;padding:8px 12px;background:var(--cream);border-left:3px solid var(--border-strong);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:11px;color:var(--text-muted)}
+.field-hint.pgy1{border-left-color:#3d1a7a}
+.field-hint.pgy2{border-left-color:#0d3d6e}
+.disabled-wrap{opacity:.45;pointer-events:none}
+.modal-btns{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+.err{color:var(--danger);font-size:11px;margin-top:6px;display:flex;align-items:center;gap:4px}
+.check-row{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:10px 12px;background:#fef3c7;border:1px solid #fcd34d;border-radius:var(--radius);cursor:pointer}
+.check-row input[type=checkbox]{margin-top:2px;width:15px;height:15px;accent-color:var(--teal);flex-shrink:0;cursor:pointer}
+.check-row span{font-size:12px;color:#78350f;font-weight:500;line-height:1.4}
+.jump-select{font-family:var(--font-ui);font-size:12px;font-weight:500;padding:6px 10px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--white);color:var(--text-primary);cursor:pointer}
+.view-table{width:100%;border-collapse:collapse}
+.view-table tr{border-bottom:1px solid var(--border)}
+.view-table tr:last-child{border-bottom:none}
+.view-table td{padding:8px 4px;font-size:12px;vertical-align:middle}
+.view-table td:first-child{color:var(--text-muted);width:110px;font-weight:500}
+.chip-type{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.chip-we{background:#edf5ff;color:#0d3d6e}
+.chip-wd{background:var(--cream);color:var(--text-secondary)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c5cdd8;border-radius:3px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg></div>
+    <div class="lock-title">HCA Florida West</div>
+    <div class="lock-sub">Psychiatry Residency<br>Call Schedule · AY 2026–2027</div>
+    <div class="field-group"><label>Password</label><input type="password" id="lockPw" placeholder="Loading…" disabled onkeydown="if(event.key==='Enter')doLockLogin()"></div>
+    <div class="err hidden" id="lockErr" style="margin-top:8px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Incorrect password</div>
+    <button class="ibtn ibtn-teal" style="width:100%;justify-content:center;margin-top:16px" onclick="doLockLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- MODE BANNERS -->
+<div class="mode-banner edit-b"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>EDIT MODE — click any day to modify call assignments</div>
+<div class="mode-banner admin-b"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:5px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ADMINISTRATOR MODE — full access enabled</div>
+
+<!-- APP BAR -->
+<header class="app-bar">
+  <div class="app-bar-brand">
+    <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12h6M12 9v6"/></svg></div>
+    <div>
+      <div class="brand-name">HCA Florida West — Psychiatry<span class="mode-badge edit-badge">Edit</span><span class="mode-badge admin-badge">Admin</span></div>
+      <div class="brand-sub">Resident Call Schedule · AY 2026–2027</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div id="editHint" class="hidden" style="font-size:11px;color:rgba(255,255,255,.6)">Click any day to edit</div>
+    <button class="btn" onclick="cycleMode()"><span id="lockIcon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span> <span id="lockLabel">Log In</span></button>
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="tab-bar">
+  <div class="tab active" data-tab="calendar" onclick="showTab('calendar')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Call Calendar</div>
+  <div class="tab hidden" data-tab="vacation" id="tabVacation" onclick="showTab('vacation')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 0-8 8"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 4v16"/><path d="M7 14l5-10 5 10"/></svg>Time Off</div>
+  <div class="tab hidden" data-tab="stats" id="tabStats" onclick="showTab('stats')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg>Stats</div>
+  <div class="tab hidden" data-tab="requests" id="tabRequests" onclick="showTab('requests')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Requests<span class="req-badge" id="reqBadge">0</span></div>
+  <div class="tab hidden" data-tab="rotations" id="tabRotations" onclick="showTab('rotations')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Rotation Schedule</div>
+  <div class="tab hidden" data-tab="settings" id="tabSettings" onclick="showTab('settings')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Program Settings</div>
+</nav>
+
+<!-- CALENDAR TAB -->
+<div id="tab-calendar" class="content">
+  <div class="cal-toolbar">
+    <button class="ibtn ibtn-icon" onclick="prevMonth()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <span class="month-label" id="monthLabel"></span>
+    <button class="ibtn ibtn-icon" onclick="nextMonth()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <select id="jumpMonth" class="jump-select" onchange="jumpToMonth(this.value)"></select>
+  </div>
+  <div class="calendar-card"><table class="calendar"><thead><tr>
+    <th><span class="day-hd-full">Sun</span><span class="day-hd-short">S</span></th>
+    <th><span class="day-hd-full">Mon</span><span class="day-hd-short">M</span></th>
+    <th><span class="day-hd-full">Tue</span><span class="day-hd-short">T</span></th>
+    <th><span class="day-hd-full">Wed</span><span class="day-hd-short">W</span></th>
+    <th><span class="day-hd-full">Thu</span><span class="day-hd-short">T</span></th>
+    <th><span class="day-hd-full">Fri</span><span class="day-hd-short">F</span></th>
+    <th><span class="day-hd-full">Sat</span><span class="day-hd-short">S</span></th>
+  </tr></thead><tbody id="calBody"></tbody></table></div>
+</div>
+
+<!-- VACATION TAB -->
+<div id="tab-vacation" class="content hidden">
+  <div class="vac-header">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div class="section-title">Time Off by Block</div>
+      <div id="vacFilterBtns" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+    </div>
+    <div id="vacHeaderBtns"></div>
+  </div>
+  <div id="blockList"></div>
+</div>
+
+<!-- STATS TAB -->
+<div id="tab-stats" class="content hidden">
+  <div class="stats-section-head">PGY-2 Call Distribution</div>
+  <div class="stats-grid" id="statsGrid2"></div>
+  <div class="stats-section-head" style="margin-top:24px">PGY-1 Call Distribution</div>
+  <div class="stats-grid" id="statsGrid1"></div>
+  <div id="ptoStatsContainer"></div>
+</div>
+
+<!-- REQUESTS TAB -->
+<div id="tab-requests" class="content hidden">
+  <div class="admin-section-head">
+    <div class="admin-section-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>PTO Requests<span class="admin-count-pill" id="pendingCount">0 pending</span></div>
+  </div>
+  <div id="reqList"></div>
+</div>
+
+<!-- ROTATION SCHEDULE TAB -->
+<div id="tab-rotations" class="content hidden">
+  <div class="admin-section-head">
+    <div class="admin-section-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Rotation Schedule</div>
+    <span style="font-size:12px;color:var(--text-muted)">Assign rotations per resident per block</span>
+  </div>
+  <div class="pgy-tabs" id="rotPgyTabs"></div>
+  <div class="sched-wrap"><div class="sched-grid" id="schedGrid"></div></div>
+</div>
+
+<!-- PROGRAM SETTINGS TAB -->
+<div id="tab-settings" class="content hidden">
+  <div class="admin-section-head">
+    <div class="admin-section-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>Program Settings</div>
+  </div>
+  <div class="settings-grid">
+    <div class="settings-section">
+      <div class="settings-h">Residents
+        <div style="display:flex;gap:6px;align-items:center">
+          <select id="addResPgy" class="jump-select" style="font-size:11px;padding:4px 8px"><option value="1">PGY-1</option><option value="2" selected>PGY-2</option><option value="3">PGY-3</option><option value="4">PGY-4</option></select>
+          <button class="ibtn ibtn-teal ibtn-sm" onclick="openAddResident()">+ Add</button>
+        </div>
+      </div>
+      <div class="pgy-tabs" id="resPgyTabs"></div>
+      <div id="resList"></div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-h">Rotations <button class="ibtn ibtn-teal ibtn-sm" onclick="openAddRotation()">+ Add</button></div>
+      <div id="rotList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-bg hidden" id="loginModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg></div><div><div class="modal-title">Elevated Access</div><div class="modal-subtitle">Enter edit or admin password</div></div></div>
+    <div class="field-group"><label>Password</label><input type="password" id="pwInput" placeholder="Enter password…" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="err hidden" id="pwErr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Incorrect password</div>
+    <div class="modal-btns"><button class="ibtn" onclick="closeModal('loginModal')">Cancel</button><button class="ibtn ibtn-teal" onclick="doLogin()">Unlock</button></div>
+  </div>
+</div>
+
+<!-- EDIT DAY MODAL -->
+<div class="modal-bg hidden" id="editDayModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div><div class="modal-title" id="editDayTitle">Edit Call</div><div class="modal-subtitle">Modify resident assignments</div></div></div>
+    <div class="field-group"><label id="editP1Label">On Call (PGY-1)</label><select id="editP1" onchange="toggleJeopardyDisabled('editP1','editBkp1')"></select></div>
+    <div class="field-group"><label id="editBkp1Label">Jeopardy (PGY-1)</label><select id="editBkp1"></select></div>
+    <div id="p2wrap" class="hidden">
+      <div class="field-group"><label>On Call (PGY-2)</label><select id="editP2" onchange="toggleJeopardyDisabled('editP2','editBkp2')"></select></div>
+      <div class="field-group"><label>Jeopardy (PGY-2)</label><select id="editBkp2"></select></div>
+    </div>
+    <div class="modal-btns"><button class="ibtn" onclick="closeModal('editDayModal')">Cancel</button><button class="ibtn ibtn-teal" onclick="saveEditDay()">Save</button></div>
+  </div>
+</div>
+
+<!-- PTO MODAL -->
+<div class="modal-bg hidden" id="addVacModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a8 8 0 0 0-8 8"/><path d="M12 4a8 8 0 0 1 8 8"/><path d="M12 4v16"/><path d="M7 14l5-10 5 10"/></svg></div><div><div class="modal-title" id="vacModalTitle">Request Time Off</div><div class="modal-subtitle" id="vacModalSub">Submit for administrator approval</div></div></div>
+    <div class="field-group"><label>Year</label><div id="tierBtnRow" style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"></div></div>
+    <div class="field-group"><label>Resident</label><select id="vacRes" onchange="onVacResChange()"></select></div>
+    <div class="field-group"><label>Rotation</label><div id="vacRotDisplay" style="padding:8px 11px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--cream);color:var(--text-primary);font-size:13px;min-height:38px">—</div><div id="vacRotNoSched" class="hidden" style="margin-top:6px;font-size:11px;color:var(--gold);font-style:italic">⚠ No rotation assigned for this block. Set it in the Rotation Schedule tab first.</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field-group"><label>Start Date</label><input type="date" id="vacStart" min="2026-07-01" max="2027-06-30" onchange="onDateChange()"></div>
+      <div class="field-group"><label>End Date</label><input type="date" id="vacEnd" min="2026-07-01" max="2027-06-30" onchange="updatePTOCounter()"></div>
+    </div>
+    <div id="ptoCounter" class="hidden" style="margin-top:12px;padding:10px 14px;background:var(--cream);border:1px solid var(--border);border-radius:var(--radius);font-size:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <span id="ptoDaysLabel" style="font-weight:600;color:var(--text-primary)"></span>
+        <span id="ptoBudgetLabel" style="color:var(--text-muted)"></span>
+      </div>
+      <div style="margin-top:7px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div id="ptoBudgetBar" style="height:100%;border-radius:3px;transition:width .3s,background .3s"></div></div>
+    </div>
+    <label class="check-row" id="paperworkRow"><input type="checkbox" id="paperworkCheck"><span>The appropriate PTO request form has been completed and signed.</span></label>
+    <div class="err hidden" id="vacErr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="vacErrMsg"></span></div>
+    <div class="modal-btns"><button class="ibtn" onclick="closeModal('addVacModal')">Cancel</button><button class="ibtn ibtn-teal" onclick="saveVac()"><span id="vacSubmitLabel">Submit Request</span></button></div>
+  </div>
+</div>
+
+<!-- VIEW DAY MODAL -->
+<div class="modal-bg hidden" id="viewDayModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="modal-title" id="viewTitle">Day Details</div><div class="modal-subtitle" id="viewSubtitle"></div></div></div>
+    <div id="viewContent"></div>
+    <div class="modal-btns"><button class="ibtn ibtn-teal" onclick="closeModal('viewDayModal')">Done</button></div>
+  </div>
+</div>
+
+<!-- ADD RESIDENT MODAL -->
+<div class="modal-bg hidden" id="addResModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="modal-title">Add Resident</div><div class="modal-subtitle" id="addResSubtitle"></div></div></div>
+    <div class="field-group"><label>Last Name</label><input type="text" id="addResName" placeholder="e.g. Smith" onkeydown="if(event.key==='Enter')saveResident()"></div>
+    <div class="err hidden" id="addResErr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="addResErrMsg"></span></div>
+    <div class="modal-btns"><button class="ibtn" onclick="closeModal('addResModal')">Cancel</button><button class="ibtn ibtn-teal" onclick="saveResident()">Add Resident</button></div>
+  </div>
+</div>
+
+<!-- ADD/EDIT ROTATION MODAL -->
+<div class="modal-bg hidden" id="addRotModal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div><div><div class="modal-title" id="addRotTitle">Add Rotation</div><div class="modal-subtitle">Define a clinical rotation</div></div></div>
+    <div class="field-group"><label>Rotation Name</label><input type="text" id="addRotName" placeholder="e.g. Inpatient Psychiatry"></div>
+    <div class="field-group"><label>Short Code</label><input type="text" id="addRotCode" placeholder="e.g. IP" oninput="this.value=this.value.toUpperCase()"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px;background:var(--cream);border-radius:var(--radius);border:1px solid var(--border)">
+      <input type="checkbox" id="addRotVacEl" style="width:15px;height:15px;accent-color:var(--teal);cursor:pointer" onchange="document.getElementById('rotMinWrap').style.display=this.checked?'':'none'">
+      <label for="addRotVacEl" style="font-size:12px;font-weight:500;cursor:pointer">Vacation eligible</label>
+    </div>
+    <div id="rotMinWrap">
+      <div class="field-group">
+        <label>Minimum residents required during vacation</label>
+        <div style="display:flex;gap:6px;margin-bottom:10px">
+          <button type="button" id="rotMinBtnSet" class="ibtn ibtn-sm ibtn-teal" style="flex:1" onclick="setRotMinMode(false)">Set a number</button>
+          <button type="button" id="rotMinBtnNone" class="ibtn ibtn-sm" style="flex:1" onclick="setRotMinMode(true)">No minimum</button>
+        </div>
+        <input type="number" id="addRotMin" min="0" max="20" value="1" style="width:90px">
+        <input type="hidden" id="addRotNoMin">
+        <div id="rotMinHint" class="field-hint hidden" style="margin-top:8px">Any number of residents on this rotation may be off at the same time.</div>
+      </div>
+    </div>
+    <div class="err hidden" id="addRotErr"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span id="addRotErrMsg"></span></div>
+    <div class="modal-btns"><button class="ibtn" onclick="closeModal('addRotModal')">Cancel</button><button class="ibtn ibtn-teal" id="addRotSaveBtn" onclick="saveRotation()">Add Rotation</button></div>
+  </div>
+</div>
+
+<script>
+// ── PASSWORD AUTH — hashes are verified server-side; never stored in browser
+async function sha256(text){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function verifyPassword(plaintext){
+  // Hash on the client so the plaintext never leaves the browser,
+  // then let the server compare the hash to its stored values.
+  const hash=await sha256(plaintext);
+  try{
+    const res=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hash})});
+    if(!res.ok)return null;
+    const body=await res.json();
+    return body.role||null; // 'view' | 'edit' | 'admin'
+  }catch{return null;}
+}
+
+// ── PERSISTENCE — backend API (server.js + SQLite), with optimistic locking
+const API_URL='/api/state';
+const VERSION_URL='/api/version';
+let stateVersion=0;          // version of the data we last loaded from the server
+let saveTimer=null;
+let saveInFlight=false;
+let saveQueued=false;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveState,500);
+}
+async function saveState(){
+  if(saveInFlight){saveQueued=true;return;}
+  saveInFlight=true;
+  try{
+    const state={residents,rotations,rotationSchedule,vacations,ptoRequests,reqIdCounter,schedule};
+    const res=await fetch(API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({data:state,version:stateVersion})
+    });
+    if(res.status===409){
+      // Someone else saved first. Don't overwrite their work — pull in the
+      // latest data and let the user know so they can redo their change.
+      const body=await res.json();
+      applyServerState(body.data);
+      stateVersion=body.version;
+      renderCalendar();
+      if(typeof renderSettings==='function'&&document.getElementById('tab-settings')&&!document.getElementById('tab-settings').classList.contains('hidden'))renderSettings();
+      if(typeof renderVacation==='function')renderVacation();
+      if(typeof renderRequests==='function')renderRequests();
+      showSyncNotice('Someone else just updated the schedule. Your last change wasn\'t saved — the latest version has been loaded. Please redo your change.');
+    } else if(!res.ok){
+      console.error('Save failed:',res.status,await res.text());
+      showSyncNotice('Save failed — check your connection and try again.');
+    } else {
+      const body=await res.json();
+      stateVersion=body.version;
+    }
+  }catch(err){
+    console.error('Save failed:',err);
+    showSyncNotice('Save failed — check your connection and try again.');
+  }finally{
+    saveInFlight=false;
+    if(saveQueued){saveQueued=false;saveState();}
+  }
+}
+function applyServerState(state){
+  if(!state)return;
+  if(state.residents)residents=state.residents;
+  if(state.rotations)rotations=state.rotations;
+  if(state.rotationSchedule)rotationSchedule=state.rotationSchedule;
+  if(state.vacations)vacations=state.vacations;
+  if(state.ptoRequests)ptoRequests=state.ptoRequests;
+  if(state.reqIdCounter)reqIdCounter=state.reqIdCounter;
+  if(state.schedule)schedule=state.schedule;
+}
+async function loadState(){
+  try{
+    const res=await fetch(API_URL);
+    if(!res.ok)return false;
+    const body=await res.json();
+    if(!body||!body.data||!Object.keys(body.data).length)return false;
+    applyServerState(body.data);
+    stateVersion=body.version||0;
+    return true;
+  }catch(err){
+    console.log('No saved state found, using defaults:',err);
+  }
+  return false;
+}
+function showSyncNotice(msg){
+  let el=document.getElementById('syncNotice');
+  if(!el){
+    el=document.createElement('div');
+    el.id='syncNotice';
+    el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9999;background:#c0392b;color:#fff;padding:10px 16px;text-align:center;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.2)';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  el.style.display='block';
+  clearTimeout(el._hideTimer);
+  el._hideTimer=setTimeout(()=>{el.style.display='none';},8000);
+}
+
+// ── LIVE CONFLICT CHECK — poll for changes made by other users ─────────────
+// If someone else saves while this tab is open, pull in their changes the
+// next time this tab is idle (no unsaved local edits pending) so everyone
+// stays in sync and stale data doesn't get overwritten later.
+setInterval(async function pollVersion(){
+  try{
+    const res=await fetch(VERSION_URL);
+    if(!res.ok)return;
+    const body=await res.json();
+    if(body.version&&body.version!==stateVersion&&!saveInFlight&&!saveTimer){
+      const loaded=await loadState();
+      if(loaded){
+        renderCalendar();
+        if(typeof renderSettings==='function')renderSettings();
+        if(typeof renderVacation==='function')renderVacation();
+        if(typeof renderRequests==='function')renderRequests();
+        showSyncNotice('The schedule was updated by someone else. This view has been refreshed with the latest data.');
+      }
+    }
+  }catch(err){/* offline — ignore, will retry */}
+},15000);
+
+// ── PROGRAM STATE (mutable) — defaults, overwritten by loadState() if data exists
+let residents=[
+  {name:'Syed',pgy:2},{name:'Nguyen',pgy:2},{name:'Genco',pgy:2},{name:'Willeford',pgy:2},
+  {name:'Moiz',pgy:2},{name:'Khan',pgy:2},{name:'Garrido',pgy:2},{name:'Quach',pgy:2},
+  {name:'Anand',pgy:1},{name:'George',pgy:1},{name:'Lampard',pgy:1},{name:'Lukose',pgy:1},
+  {name:'LaMonica',pgy:1},{name:'Patel',pgy:1},{name:'Mormol',pgy:1},{name:'Mancheril',pgy:1},
+];
+let rotations=[
+  {id:'IP',   name:'Inpatient Psychiatry',       code:'IP',    vacEligible:true, minRequired:1},
+  {id:'IM',   name:'Internal Medicine',           code:'IM',    vacEligible:true, minRequired:1},
+  {id:'OIM',  name:'Outpatient Internal Medicine',code:'OIM',   vacEligible:true, minRequired:1},
+  {id:'NEURO',name:'Neurology',                   code:'NEURO', vacEligible:true, minRequired:1},
+];
+// rotationSchedule[resName][blockNum(1-13)] = rotId
+let rotationSchedule={};
+
+// ── VACATION DATA
+let vacations=[];
+let ptoRequests=[], reqIdCounter=100;
+
+// ── UI STATE
+let mode=null, curMonth=0, editKey=null, schedule={};
+let editVacIdx=null, vacFilter='all', activeTier=2;
+let activeRotPgy=2, activeResPgy=2, addResPgyTarget=2, editRotIdx=null;
+
+// ── CONSTANTS
+const HOLIDAYS={
+  '2026-07-04':'Independence Day','2026-09-07':'Labor Day',
+  '2026-11-26':'Thanksgiving','2026-12-25':'Christmas',
+  '2027-01-01':"New Year's Day",'2027-05-31':'Memorial Day'
+};
+const MONTH_YM=[[2026,7],[2026,8],[2026,9],[2026,10],[2026,11],[2026,12],[2027,1],[2027,2],[2027,3],[2027,4],[2027,5],[2027,6]];
+const MONTH_NAMES=['July 2026','August 2026','September 2026','October 2026','November 2026','December 2026','January 2027','February 2027','March 2027','April 2027','May 2027','June 2027'];
+const RES_PALETTES=[
+  {bg:'#dce8f5',tc:'#0d3d6e'},{bg:'#d9f0dc',tc:'#1a4a1f'},{bg:'#fde9d9',tc:'#7a2d0d'},
+  {bg:'#f5dcea',tc:'#6e0d4a'},{bg:'#d4efef',tc:'#0d4a4a'},{bg:'#fdf5dc',tc:'#5c4a0d'},
+  {bg:'#eedcf0',tc:'#4a0d5c'},{bg:'#d9f0e0',tc:'#0d5c2a'},{bg:'#ebe0fa',tc:'#3d1a7a'},
+  {bg:'#fde8e2',tc:'#7a2a1a'},{bg:'#daedf8',tc:'#0a3d5c'},{bg:'#fdf3dc',tc:'#6b4a00'},
+  {bg:'#d9f5ec',tc:'#0a5c40'},{bg:'#f0dafa',tc:'#5c0a6b'},{bg:'#fde2ee',tc:'#7a1a50'},
+  {bg:'#dbf5db',tc:'#1a5c1a'},{bg:'#fce8d4',tc:'#7a3a00'},{bg:'#e4d9f7',tc:'#3a0d7a'},
+  {bg:'#d9edf7',tc:'#0d3a6e'},{bg:'#e8f4e8',tc:'#1a4a1a'},
+];
+
+// ── HELPERS
+function dk(y,m,d){return`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function parseKey(k){const p=k.split('-');return{y:+p[0],m:+p[1],d:+p[2]}}
+function dim(y,m){return new Date(y,m,0).getDate()}
+function isWE(y,m,d){const w=new Date(y,m-1,d).getDay();return w===0||w===6||!!HOLIDAYS[dk(y,m,d)]}
+function isActualWeekend(y,m,d){const w=new Date(y,m-1,d).getDay();return w===0||w===6}
+function allDates(){const r=[];for(const[y,m]of MONTH_YM)for(let d=1;d<=dim(y,m);d++)r.push({y,m,d,k:dk(y,m,d)});return r;}
+function fmtShort(k){const{y,m,d}=parseKey(k);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+
+function getBlocks(){
+  const b=[];let s=new Date(2026,5,29);
+  for(let i=1;i<=13;i++){
+    const e=new Date(s);e.setDate(e.getDate()+27);
+    b.push({num:i,start:dk(s.getFullYear(),s.getMonth()+1,s.getDate()),end:dk(e.getFullYear(),e.getMonth()+1,e.getDate())});
+    s=new Date(e);s.setDate(s.getDate()+1);
+  }
+  return b;
+}
+const BLOCKS=getBlocks();
+
+function getResColor(name){
+  const idx=residents.findIndex(r=>r.name===name);
+  return idx<0?{bg:'#eee',tc:'#333'}:RES_PALETTES[idx%RES_PALETTES.length];
+}
+function getResPGY(name){const r=residents.find(x=>x.name===name);return r?r.pgy:'';}
+function firstName(name){if(!name)return name;const p=name.trim().split(/\s+/);return p.length>1?p[p.length-1]:p[0];}
+function getPGYColor(pgy){const h=[270,210,130,35][pgy-1]||210;return{bg:`hsl(${h},40%,88%)`,tc:`hsl(${h},50%,25%)`};}
+
+function getRotById(id){return rotations.find(r=>r.id===id)||null}
+function getRotName(id){const r=getRotById(id);return r?r.name:id||'—'}
+function rotHue(id){const idx=rotations.findIndex(r=>r.id===id);const hs=[210,130,25,310,175,45,270,160];return hs[idx%hs.length]||200;}
+function rotPillStyle(id){const h=rotHue(id);return`background:hsl(${h},55%,90%);color:hsl(${h},50%,25%);border-color:hsl(${h},40%,75%)`;}
+
+function getPTOLimit(name){const r=residents.find(x=>x.name===name);return(!r||r.pgy===1)?15:20;}
+
+function countWeekdays(start,end){
+  if(!start||!end||start>end)return 0;
+  let c=0;const d=new Date(start+'T12:00:00');const e=new Date(end+'T12:00:00');
+  while(d<=e){const w=d.getDay();const k=dk(d.getFullYear(),d.getMonth()+1,d.getDate());if(w>=1&&w<=5&&!HOLIDAYS[k])c++;d.setDate(d.getDate()+1);}
+  return c;
+}
+
+function getPTOUsed(name,excludeVacIdx=null,excludeReqId=null){
+  let u=0;
+  vacations.forEach((v,i)=>{if(v.resident===name&&v.status==='approved'&&i!==excludeVacIdx)u+=countWeekdays(v.start,v.end);});
+  ptoRequests.forEach(r=>{if(r.resident===name&&r.status==='pending'&&r.id!==excludeReqId)u+=countWeekdays(r.start,r.end);});
+  return u;
+}
+
+function getResRotForDate(name,dateStr){
+  const blk=BLOCKS.find(b=>dateStr>=b.start&&dateStr<=b.end);
+  if(!blk)return null;
+  return rotationSchedule[name]?.[blk.num]||null;
+}
+
+function pendingCount(){return ptoRequests.filter(r=>r.status==='pending').length;}
+function updateBadge(){
+  const c=pendingCount();
+  document.getElementById('reqBadge').textContent=c;
+  document.getElementById('pendingCount').textContent=c+' pending';
+}
+
+// ── SCHEDULE BUILD
+function buildSchedule(){
+  const P1=residents.filter(r=>r.pgy===1).map(r=>r.name);
+  const P2=residents.filter(r=>r.pgy===2).map(r=>r.name);
+  const COMBINED=[...P1,...P2]; // weekday call pool: PGY-1 and PGY-2 combined, one on call + one jeopardy
+  const dates=allDates();
+  let ci=0,p1i=0,p2i=0;
+  for(const d of dates){
+    if(isActualWeekend(d.y,d.m,d.d)){
+      const p1=P1.length?P1[p1i%P1.length]:null;
+      const bk1=P1.length>1?P1[(p1i+1)%P1.length]:null;
+      const p2=P2.length?P2[p2i%P2.length]:null;
+      const bk2=P2.length>1?P2[(p2i+1)%P2.length]:null;
+      schedule[d.k]={p1,bkp1:bk1,p2,bkp2:bk2};
+      if(P1.length)p1i++;
+      if(P2.length)p2i++;
+      continue;
+    }
+    const p1=COMBINED.length?COMBINED[ci%COMBINED.length]:null;
+    const bk1=COMBINED.length>1?COMBINED[(ci+1)%COMBINED.length]:null;
+    schedule[d.k]={p1,bkp1:bk1,p2:null,bkp2:null};
+    if(COMBINED.length)ci++;
+  }
+}
+buildSchedule();
+
+// ── LOCK SCREEN
+async function doLockLogin(){
+  const pw=document.getElementById('lockPw').value;
+  const btn=document.querySelector('#lockScreen .ibtn-teal');
+  const errEl=document.getElementById('lockErr');
+  errEl.classList.add('hidden');
+  if(btn){btn.disabled=true;btn.textContent='Checking…';}
+  const role=await verifyPassword(pw);
+  if(btn){btn.disabled=false;btn.textContent='Sign In';}
+  if(role){
+    document.getElementById('lockScreen').classList.add('hidden');
+    if(role==='edit')setMode('edit');
+    else if(role==='admin')setMode('admin');
+    else setMode(null);
+  } else {
+    errEl.classList.remove('hidden');
+    document.getElementById('lockPw').select();
+  }
+}
+
+// ── AUTH
+function cycleMode(){
+  if(mode){setMode(null);}
+  else{
+    document.getElementById('pwInput').value='';
+    document.getElementById('pwErr').classList.add('hidden');
+    document.getElementById('loginModal').classList.remove('hidden');
+    setTimeout(()=>document.getElementById('pwInput').focus(),150);
+  }
+}
+async function doLogin(){
+  const pw=document.getElementById('pwInput').value;
+  const btn=document.querySelector('#loginModal .ibtn-teal');
+  document.getElementById('pwErr').classList.add('hidden');
+  if(btn){btn.disabled=true;btn.textContent='Checking…';}
+  const role=await verifyPassword(pw);
+  if(btn){btn.disabled=false;btn.textContent='Login';}
+  if(role==='admin'){closeModal('loginModal');setMode('admin');}
+  else if(role==='edit'){closeModal('loginModal');setMode('edit');}
+  else{document.getElementById('pwErr').classList.remove('hidden');}
+}
+function setMode(m){
+  mode=m;
+  document.body.classList.remove('edit-mode','admin-mode');
+  const li=document.getElementById('lockIcon'),ll=document.getElementById('lockLabel'),eh=document.getElementById('editHint');
+  const adminTabs=['tabRequests','tabSettings'];
+  const editPlusTabs=['tabVacation','tabStats','tabRotations'];
+  if(m==='edit'){
+    document.body.classList.add('edit-mode');
+    li.innerHTML=svgUnlock();ll.textContent='Exit Edit Mode';eh.classList.remove('hidden');
+    adminTabs.forEach(id=>document.getElementById(id).classList.add('hidden'));
+    editPlusTabs.forEach(id=>document.getElementById(id).classList.remove('hidden'));
+  } else if(m==='admin'){
+    document.body.classList.add('admin-mode');
+    li.innerHTML=svgShield();ll.textContent='Exit Admin Mode';eh.classList.remove('hidden');
+    adminTabs.forEach(id=>document.getElementById(id).classList.remove('hidden'));
+    editPlusTabs.forEach(id=>document.getElementById(id).classList.remove('hidden'));
+    updateBadge();
+  } else {
+    li.innerHTML=svgLock();ll.textContent='Log In';eh.classList.add('hidden');
+    adminTabs.forEach(id=>document.getElementById(id).classList.add('hidden'));
+    editPlusTabs.forEach(id=>document.getElementById(id).classList.add('hidden'));
+    const cur=document.querySelector('.tab.active');
+    if(cur&&['vacation','stats','requests','rotations','settings'].includes(cur.dataset.tab))showTab('calendar');
+  }
+  renderCalendar();
+  if(!document.getElementById('tab-vacation').classList.contains('hidden'))renderVacation();
+}
+function svgLock(){return'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';}
+function svgUnlock(){return'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';}
+function svgShield(){return'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+// ── TABS
+function showTab(t){
+  ['calendar','vacation','stats','requests','rotations','settings'].forEach(tab=>{
+    const el=document.getElementById('tab-'+tab);
+    if(el)el.classList.toggle('hidden',tab!==t);
+  });
+  document.querySelectorAll('[data-tab]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===t));
+  if(t==='vacation')renderVacation();
+  if(t==='stats')renderStats();
+  if(t==='requests')renderRequests();
+  if(t==='rotations')renderRotationSchedule();
+  if(t==='settings')renderSettings();
+}
+
+// ── CALENDAR
+function renderCalendar(){
+  const[y,m]=MONTH_YM[curMonth];
+  document.getElementById('monthLabel').textContent=MONTH_NAMES[curMonth];
+  document.getElementById('jumpMonth').innerHTML=MONTH_NAMES.map((n,i)=>`<option value="${i}"${i===curMonth?' selected':''}>${n}</option>`).join('');
+  const firstDow=new Date(y,m-1,1).getDay(),total=dim(y,m);
+  let cells=[];for(let i=0;i<firstDow;i++)cells.push(null);for(let d=1;d<=total;d++)cells.push(d);while(cells.length%7)cells.push(null);
+  const tbody=document.getElementById('calBody');tbody.innerHTML='';
+  for(let row=0;row<cells.length/7;row++){
+    const tr=document.createElement('tr');
+    for(let col=0;col<7;col++){
+      const d=cells[row*7+col],td=document.createElement('td');
+      if(!d){td.innerHTML='<div class="cal-cell om"></div>';tr.appendChild(td);continue;}
+      const k=dk(y,m,d),hol=HOLIDAYS[k],we=isWE(y,m,d),e=schedule[k]||{};
+      const hasPending=ptoRequests.some(r=>r.status==='pending'&&r.start<=k&&k<=r.end);
+      let cls='cal-cell'+(we?' we':'')+(hol?' hol':'');
+      let html=`<div class="pending-dot" style="${hasPending?'display:block':''}"></div>`;
+      html+=`<div class="day-num"><span>${d}</span>${hol?`<span class="hol-tag">${hol.split(' ')[0]}</span>`:''}</div>`;
+      const aWE=isActualWeekend(+y,+m,+d);
+      if(e.p1){const c=getResColor(e.p1);html+=`<span class="tier-lbl">${aWE?'On Call (PGY-1)':'On Call'}</span><div class="badge" style="background:${c.bg};color:${c.tc}" title="${e.p1}">${firstName(e.p1)}</div>`;}
+      else if(e.hasOwnProperty('p1')&&e.p1===null){html+=`<span class="tier-lbl">${aWE?'On Call (PGY-1)':'On Call'}</span><div class="badge none-badge">No resident</div>`;}
+      if(e.bkp1){const c=getResColor(e.bkp1);html+=`<span class="tier-lbl">${aWE?'Jeopardy (PGY-1)':'Jeopardy'}</span><div class="badge" style="background:${c.bg};color:${c.tc}" title="${e.bkp1}">${firstName(e.bkp1)}</div>`;}
+      if(e.p2){const c=getResColor(e.p2);html+=`<span class="tier-lbl">On Call (PGY-2)</span><div class="badge" style="background:${c.bg};color:${c.tc}" title="${e.p2}">${firstName(e.p2)}</div>`;}
+      else if(aWE&&e.hasOwnProperty('p2')&&e.p2===null){html+=`<span class="tier-lbl">On Call (PGY-2)</span><div class="badge none-badge">No resident</div>`;}
+      if(e.bkp2){const c=getResColor(e.bkp2);html+=`<span class="tier-lbl">Jeopardy (PGY-2)</span><div class="badge" style="background:${c.bg};color:${c.tc}" title="${e.bkp2}">${firstName(e.bkp2)}</div>`;}
+      td.innerHTML=`<div class="${cls}" onclick="clickDay('${k}','${y}','${m}','${d}')">${html}</div>`;
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  }
+}
+function clickDay(k,y,m,d){
+  if(mode==='edit'||mode==='admin'){openEditDay(k);return;}
+  const e=schedule[k]||{},hol=HOLIDAYS[k],we=isWE(+y,+m,+d),aWE=isActualWeekend(+y,+m,+d);
+  document.getElementById('viewTitle').textContent=new Date(+y,+m-1,+d).toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('viewSubtitle').textContent=hol||'';
+  let html=`<table class="view-table"><tr><td>Type</td><td><span class="chip-type ${we?'chip-we':'chip-wd'}">${we?'★ Weekend/Holiday':'Weekday'}</span></td></tr>`;
+  if(e.p1){const c=getResColor(e.p1);html+=`<tr><td>${aWE?'On Call (PGY-1)':'On Call'}</td><td><span class="badge" style="background:${c.bg};color:${c.tc};display:inline-block">${e.p1}</span></td></tr>`;}
+  else if(e.hasOwnProperty('p1')&&e.p1===null){html+=`<tr><td>${aWE?'On Call (PGY-1)':'On Call'}</td><td><span class="badge none-badge" style="display:inline-block">No resident on call</span></td></tr>`;}
+  if(e.bkp1){const c=getResColor(e.bkp1);html+=`<tr><td>${aWE?'Jeopardy (PGY-1)':'Jeopardy'}</td><td><span class="badge" style="background:${c.bg};color:${c.tc};display:inline-block">${e.bkp1}</span></td></tr>`;}
+  if(e.p2){const c=getResColor(e.p2);html+=`<tr><td>On Call (PGY-2)</td><td><span class="badge" style="background:${c.bg};color:${c.tc};display:inline-block">${e.p2}</span></td></tr>`;}
+  else if(aWE&&e.hasOwnProperty('p2')&&e.p2===null){html+=`<tr><td>On Call (PGY-2)</td><td><span class="badge none-badge" style="display:inline-block">No resident on call</span></td></tr>`;}
+  if(e.bkp2){const c=getResColor(e.bkp2);html+=`<tr><td>Jeopardy (PGY-2)</td><td><span class="badge" style="background:${c.bg};color:${c.tc};display:inline-block">${e.bkp2}</span></td></tr>`;}
+  html+=`</table>`;
+  document.getElementById('viewContent').innerHTML=html;
+  document.getElementById('viewDayModal').classList.remove('hidden');
+}
+function prevMonth(){if(curMonth>0){curMonth--;renderCalendar();}}
+function nextMonth(){if(curMonth<11){curMonth++;renderCalendar();}}
+function jumpToMonth(v){curMonth=+v;renderCalendar();}
+
+// ── EDIT DAY
+function openEditDay(k){
+  editKey=k;
+  const{y,m,d}=parseKey(k),aWE=isActualWeekend(y,m,d),e=schedule[k]||{};
+  const P1=residents.filter(r=>r.pgy===1).map(r=>r.name);
+  const P2=residents.filter(r=>r.pgy===2).map(r=>r.name);
+  document.getElementById('editDayTitle').textContent=new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'long',day:'numeric',year:'numeric'});
+  const p1Label=document.getElementById('editP1Label');
+  const bkp1Label=document.getElementById('editBkp1Label');
+  const p2w=document.getElementById('p2wrap');
+  const NONE='__NONE__';
+  const isAdmin=mode==='admin';
+  const noneOpt=(label)=>isAdmin?`<option value="${NONE}">— No resident on call (${label}) —</option>`:'';
+  const placeholderOpt=(sel)=>(!isAdmin&&!sel)?`<option value="${NONE}" disabled selected>— No resident on call —</option>`:'';
+  const combinedOpts=(sel)=>{
+    let h='';
+    if(P1.length)h+=`<optgroup label="PGY-1">${P1.map(r=>`<option value="${r}"${r===sel?' selected':''}>${r}</option>`).join('')}</optgroup>`;
+    if(P2.length)h+=`<optgroup label="PGY-2">${P2.map(r=>`<option value="${r}"${r===sel?' selected':''}>${r}</option>`).join('')}</optgroup>`;
+    return h;
+  };
+  if(aWE){
+    if(p1Label)p1Label.textContent='On Call (PGY-1)';
+    if(bkp1Label)bkp1Label.textContent='Jeopardy (PGY-1)';
+    document.getElementById('editP1').innerHTML=placeholderOpt(e.p1)+noneOpt('PGY-1')+P1.map(r=>`<option value="${r}"${r===e.p1?' selected':''}>${r}</option>`).join('');
+    document.getElementById('editP1').value=e.p1||NONE;
+    document.getElementById('editBkp1').innerHTML=P1.map(r=>`<option value="${r}"${r===e.bkp1?' selected':''}>${r}</option>`).join('');
+    document.getElementById('editP2').innerHTML=placeholderOpt(e.p2)+noneOpt('PGY-2')+P2.map(r=>`<option value="${r}"${r===e.p2?' selected':''}>${r}</option>`).join('');
+    document.getElementById('editP2').value=e.p2||NONE;
+    document.getElementById('editBkp2').innerHTML=P2.map(r=>`<option value="${r}"${r===e.bkp2?' selected':''}>${r}</option>`).join('');
+    p2w.classList.remove('hidden');
+  } else {
+    if(p1Label)p1Label.textContent='On Call';
+    if(bkp1Label)bkp1Label.textContent='Jeopardy';
+    document.getElementById('editP1').innerHTML=placeholderOpt(e.p1)+noneOpt('weekday')+combinedOpts(e.p1);
+    document.getElementById('editP1').value=e.p1||NONE;
+    document.getElementById('editBkp1').innerHTML=combinedOpts(e.bkp1);
+    p2w.classList.add('hidden');
+  }
+  toggleJeopardyDisabled('editP1','editBkp1');
+  if(aWE)toggleJeopardyDisabled('editP2','editBkp2');
+  document.getElementById('editDayModal').classList.remove('hidden');
+}
+function toggleJeopardyDisabled(onCallId,jeopardyId){
+  const NONE='__NONE__';
+  const onCallSel=document.getElementById(onCallId),jeoSel=document.getElementById(jeopardyId);
+  const none=onCallSel.value===NONE;
+  jeoSel.disabled=none;
+  jeoSel.style.opacity=none?'0.5':'1';
+}
+function saveEditDay(){
+  const NONE='__NONE__';
+  const isAdmin=mode==='admin';
+  const{y,m,d}=parseKey(editKey),aWE=isActualWeekend(y,m,d),orig=schedule[editKey]||{};
+  let p1v=document.getElementById('editP1').value,bk1v=document.getElementById('editBkp1').value;
+  let p1,bk1;
+  if(!isAdmin&&!orig.p1){p1=null;bk1=null;}
+  else{p1=p1v===NONE?null:p1v;bk1=(p1v===NONE)?null:bk1v;}
+  if(aWE){
+    let p2v=document.getElementById('editP2').value,bk2v=document.getElementById('editBkp2').value;
+    let p2,bk2;
+    if(!isAdmin&&!orig.p2){p2=null;bk2=null;}
+    else{p2=p2v===NONE?null:p2v;bk2=(p2v===NONE)?null:bk2v;}
+    schedule[editKey]={p1,bkp1:bk1,p2,bkp2:bk2};
+  } else {
+    schedule[editKey]={p1,bkp1:bk1,p2:null,bkp2:null};
+  }
+  closeModal('editDayModal');renderCalendar();scheduleSave();
+}
+
+// ── PTO COUNTER
+function updatePTOCounter(){
+  const s=document.getElementById('vacStart').value,e=document.getElementById('vacEnd').value,res=document.getElementById('vacRes').value;
+  const el=document.getElementById('ptoCounter');
+  if(!s||!e||!res||s>e){el.classList.add('hidden');return;}
+  const days=countWeekdays(s,e),limit=getPTOLimit(res);
+  const used=getPTOUsed(res,editVacIdx,null),after=used+days,pct=Math.min(100,Math.round(after/limit*100));
+  el.classList.remove('hidden');
+  document.getElementById('ptoDaysLabel').textContent=`This request: ${days} weekday${days!==1?'s':''}`;
+  document.getElementById('ptoBudgetLabel').textContent=`${after} of ${limit} used (${Math.max(0,limit-after)} remaining)`;
+  const bar=document.getElementById('ptoBudgetBar');
+  bar.style.width=pct+'%';bar.style.background=after>limit?'#c0392b':after/limit>0.8?'#c9933a':'#1a6b6b';
+}
+
+// ── PTO MODAL helpers
+function setTier(t){
+  activeTier=t;
+  renderTierBtns();
+  populateVacRes();
+  updatePTOCounter();
+}
+function renderTierBtns(){
+  const pgys=[...new Set(residents.map(r=>r.pgy))].sort();
+  document.getElementById('tierBtnRow').innerHTML=pgys.map(p=>`<button type="button" class="ibtn ibtn-sm${p===activeTier?' ibtn-teal':''}" onclick="setTier(${p})">PGY-${p}</button>`).join('');
+}
+function populateVacRes(){
+  const list=residents.filter(r=>r.pgy===activeTier).map(r=>r.name);
+  document.getElementById('vacRes').innerHTML=list.map(r=>`<option value="${r}">${r}</option>`).join('');
+  populateVacRot();
+}
+function populateVacRot(){
+  const res=document.getElementById('vacRes').value;
+  const startDate=document.getElementById('vacStart').value;
+  const display=document.getElementById('vacRotDisplay');
+  const noSched=document.getElementById('vacRotNoSched');
+  // Also check end date for block-span warning (handled in saveVac, but update display here)
+  if(!startDate||!res){display.textContent='—';display.dataset.rotId='';noSched.classList.add('hidden');return;}
+  const rotId=getResRotForDate(res,startDate);
+  const rot=getRotById(rotId);
+  if(rot){
+    display.textContent=rot.name;
+    display.dataset.rotId=rotId;
+    display.style.color='var(--text-primary)';
+    noSched.classList.add('hidden');
+  } else {
+    display.textContent='No rotation assigned for this block';
+    display.dataset.rotId='';
+    display.style.color='var(--text-muted)';
+    noSched.classList.remove('hidden');
+  }
+}
+function onVacResChange(){populateVacRot();updatePTOCounter();}
+function onDateChange(){populateVacRot();updatePTOCounter();}
+function setVacFilter(f){vacFilter=f;renderVacation();}
+
+// ── OPEN PTO MODAL
+function openAddVac(editIdx){
+  editVacIdx=(editIdx!==undefined)?editIdx:null;
+  const isAdmin=mode==='admin', isEditing=editVacIdx!==null;
+  if(isEditing){
+    const v=vacations[editVacIdx];
+    const r=residents.find(x=>x.name===v.resident);
+    activeTier=r?r.pgy:2;
+  } else {activeTier=2;}
+  renderTierBtns();
+  populateVacRes();
+  if(isEditing){
+    const v=vacations[editVacIdx];
+    document.getElementById('vacRes').value=v.resident;
+    document.getElementById('vacStart').value=v.start;
+    document.getElementById('vacEnd').value=v.end;
+    populateVacRot();
+    // If admin editing, allow overriding rotation — show it but note it's from schedule
+    const rot=getRotById(v.rotation);
+    if(rot){
+      document.getElementById('vacRotDisplay').textContent=rot.name;
+      document.getElementById('vacRotDisplay').dataset.rotId=v.rotation;
+      document.getElementById('vacRotDisplay').style.color='var(--text-primary)';
+      document.getElementById('vacRotNoSched').classList.add('hidden');
+    }
+    document.getElementById('vacModalTitle').textContent=isAdmin?'Edit Time Off (Admin)':'Edit Time Off Request';
+    document.getElementById('vacModalSub').textContent=isAdmin?'Changes saved directly':'Changes submitted for approval';
+    document.getElementById('vacSubmitLabel').textContent=isAdmin?'Save Changes':'Submit Changes';
+  } else {
+    document.getElementById('vacStart').value='';
+    document.getElementById('vacEnd').value='';
+    document.getElementById('vacModalTitle').textContent=isAdmin?'Add Time Off (Admin)':'Request Time Off';
+    document.getElementById('vacModalSub').textContent=isAdmin?'Added directly as approved':'Submit for administrator approval';
+    document.getElementById('vacSubmitLabel').textContent=isAdmin?'Add Approved':'Submit Request';
+  }
+  document.getElementById('paperworkRow').classList.toggle('hidden',isAdmin);
+  if(!isAdmin)document.getElementById('paperworkCheck').checked=false;
+  document.getElementById('ptoCounter').classList.add('hidden');
+  document.getElementById('vacErr').classList.add('hidden');
+  document.getElementById('addVacModal').classList.remove('hidden');
+  updatePTOCounter();
+}
+
+// ── SAVE VAC
+function saveVac(){
+  const res=document.getElementById('vacRes').value;
+  const rotDisplay=document.getElementById('vacRotDisplay');
+  const rot=rotDisplay.dataset.rotId||'';
+  const s=document.getElementById('vacStart').value;
+  const e=document.getElementById('vacEnd').value;
+  const errEl=document.getElementById('vacErr');
+  errEl.classList.add('hidden');
+
+  if(!res){document.getElementById('vacErrMsg').textContent='Please select a resident.';errEl.classList.remove('hidden');return;}
+  if(!s||!e){document.getElementById('vacErrMsg').textContent='Please enter both dates.';errEl.classList.remove('hidden');return;}
+  if(s>e){document.getElementById('vacErrMsg').textContent='End date must be after start date.';errEl.classList.remove('hidden');return;}
+  if(s<'2026-07-01'||e>'2027-06-30'){document.getElementById('vacErrMsg').textContent='Dates must be within the academic year (Jul 1, 2026 – Jun 30, 2027).';errEl.classList.remove('hidden');return;}
+
+  // Single-block check
+  const startBlk=BLOCKS.find(b=>s>=b.start&&s<=b.end);
+  const endBlk=BLOCKS.find(b=>e>=b.start&&e<=b.end);
+  if(!startBlk||!endBlk){document.getElementById('vacErrMsg').textContent='Dates fall outside scheduled blocks.';errEl.classList.remove('hidden');return;}
+  if(startBlk.num!==endBlk.num){
+    document.getElementById('vacErrMsg').textContent=`This request spans Block ${startBlk.num} (ends ${fmtShort(startBlk.end)}) and Block ${endBlk.num} (starts ${fmtShort(endBlk.start)}). Please submit two separate requests.`;
+    errEl.classList.remove('hidden');return;
+  }
+
+  // Rotation must be assigned
+  if(!rot){document.getElementById('vacErrMsg').textContent='No rotation is assigned for this block. Set it in the Rotation Schedule tab first.';errEl.classList.remove('hidden');return;}
+
+  // Rotation must be vacation eligible
+  const rotObj=getRotById(rot);
+  if(!rotObj||!rotObj.vacEligible){document.getElementById('vacErrMsg').textContent=`${rotObj?rotObj.name:'This rotation'} is not vacation-eligible.`;errEl.classList.remove('hidden');return;}
+
+  const isAdmin=mode==='admin';
+
+  // Min-staffing check (skip for admin override)
+  if(!isAdmin&&rotObj.minRequired>0){
+    // Count how many residents are on this rotation in this block (from rotationSchedule), excluding the requesting resident
+    const blockNum=startBlk.num;
+    const totalOnRot=residents.filter(r=>(rotationSchedule[r.name]?.[blockNum]||null)===rot).length;
+    // Count how many are already on approved/pending vacation from this rotation in this block
+    const alreadyOut=vacations.filter(v=>{
+      if(v.status!=='approved')return false;
+      if(v.rotation!==rot)return false;
+      if(v.resident===res)return false; // don't count self if editing
+      if(editVacIdx!==null&&vacations.indexOf(v)===editVacIdx)return false;
+      const vBlk=BLOCKS.find(b=>v.start>=b.start&&v.start<=b.end);
+      return vBlk&&vBlk.num===blockNum;
+    }).length + ptoRequests.filter(r=>{
+      if(r.status!=='pending')return false;
+      if(r.rotation!==rot)return false;
+      if(r.resident===res)return false;
+      const rBlk=BLOCKS.find(b=>r.start>=b.start&&r.start<=b.end);
+      return rBlk&&rBlk.num===blockNum;
+    }).length;
+    const wouldBePresent=totalOnRot-alreadyOut-1; // -1 for this request
+    if(wouldBePresent<rotObj.minRequired){
+      document.getElementById('vacErrMsg').textContent=`This would leave only ${wouldBePresent} resident${wouldBePresent!==1?'s':''} on ${rotObj.name} (minimum ${rotObj.minRequired} required).`;
+      errEl.classList.remove('hidden');return;
+    }
+  }
+
+  if(!isAdmin){
+    // 30-day advance notice requirement
+    const today=new Date();today.setHours(0,0,0,0);
+    const minDate=new Date(today);minDate.setDate(minDate.getDate()+30);
+    const minDateStr=dk(minDate.getFullYear(),minDate.getMonth()+1,minDate.getDate());
+    if(s<minDateStr){
+      document.getElementById('vacErrMsg').textContent=`PTO requests must be submitted at least 30 days in advance. The earliest available start date is ${fmtShort(minDateStr)}.`;
+      errEl.classList.remove('hidden');return;
+    }
+    const days=countWeekdays(s,e),limit=getPTOLimit(res),used=getPTOUsed(res,editVacIdx,null);
+    if(used+days>limit){document.getElementById('vacErrMsg').textContent=`Would use ${used+days} of ${limit} allowed PTO days. ${limit-used} remaining.`;errEl.classList.remove('hidden');return;}
+    if(!document.getElementById('paperworkCheck').checked){document.getElementById('vacErrMsg').textContent='You must confirm the PTO form has been completed and signed.';errEl.classList.remove('hidden');return;}
+  }
+
+  if(isAdmin){
+    if(editVacIdx!==null)vacations[editVacIdx]={resident:res,rotation:rot,start:s,end:e,status:'approved'};
+    else vacations.push({resident:res,rotation:rot,start:s,end:e,status:'approved'});
+    closeModal('addVacModal');renderVacation();renderCalendar();scheduleSave();
+  } else {
+    if(editVacIdx!==null){
+      const ov=vacations[editVacIdx];
+      ptoRequests.push({id:++reqIdCounter,type:'edit',vacIdx:editVacIdx,oldResident:ov.resident,oldRotation:ov.rotation,oldStart:ov.start,oldEnd:ov.end,resident:res,rotation:rot,start:s,end:e,status:'pending',submitted:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+    } else {
+      ptoRequests.push({id:++reqIdCounter,type:'new',resident:res,rotation:rot,start:s,end:e,status:'pending',submitted:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})});
+    }
+    updateBadge();closeModal('addVacModal');renderVacation();renderCalendar();scheduleSave();
+  }
+}
+
+function deleteVac(idx){if(!confirm('Remove this time off entry?'))return;vacations.splice(idx,1);renderVacation();renderCalendar();scheduleSave();}
+
+// ── APPROVE/REJECT
+function approveRequest(rid){
+  const req=ptoRequests.find(r=>r.id===rid);if(!req)return;
+  req.status='approved';
+  if(req.type==='edit'&&req.vacIdx!=null)vacations[req.vacIdx]={resident:req.resident,rotation:req.rotation,start:req.start,end:req.end,status:'approved'};
+  else{vacations.push({resident:req.resident,rotation:req.rotation,start:req.start,end:req.end,status:'approved'});req.vacIdx=vacations.length-1;}
+  updateBadge();renderRequests();renderVacation();renderCalendar();scheduleSave();
+  if(!document.getElementById('tab-stats').classList.contains('hidden'))renderStats();
+}
+function rejectRequest(rid){
+  const req=ptoRequests.find(r=>r.id===rid);if(!req)return;
+  req.status='rejected';updateBadge();renderRequests();renderVacation();renderCalendar();scheduleSave();scheduleSave();
+  if(!document.getElementById('tab-stats').classList.contains('hidden'))renderStats();
+}
+
+// ── RENDER VACATION TAB
+function renderVacation(){
+  // Filter buttons
+  const pgys=[...new Set(residents.map(r=>r.pgy))].sort();
+  document.getElementById('vacFilterBtns').innerHTML=
+    `<button class="ibtn ibtn-sm${vacFilter==='all'?' ibtn-teal':''}" onclick="setVacFilter('all')">All</button>`
+    +pgys.map(p=>`<button class="ibtn ibtn-sm${vacFilter==='pgy'+p?' ibtn-teal':''}" onclick="setVacFilter('pgy${p}')">PGY-${p}</button>`).join('');
+  // Header button
+  const hb=document.getElementById('vacHeaderBtns');
+  if(mode==='edit')hb.innerHTML=`<button class="ibtn ibtn-teal" onclick="openAddVac()">+ Request Time Off</button>`;
+  else if(mode==='admin')hb.innerHTML=`<button class="ibtn ibtn-purple" onclick="openAddVac()">+ Add Time Off</button>`;
+  else hb.innerHTML='';
+  function matchFilter(name){if(vacFilter==='all')return true;const r=residents.find(x=>x.name===name);return r&&vacFilter==='pgy'+r.pgy;}
+  let html='';
+  for(const blk of BLOCKS){
+    const bv=vacations.filter(v=>v.status==='approved'&&v.start<=blk.end&&v.end>=blk.start&&matchFilter(v.resident)).sort((a,b)=>a.start.localeCompare(b.start));
+    const bp=ptoRequests.filter(r=>r.status==='pending'&&r.start<=blk.end&&r.end>=blk.start&&matchFilter(r.resident)).sort((a,b)=>a.start.localeCompare(b.start));
+    const tot=bv.length+bp.length;
+    html+=`<div class="block-card"><div class="block-head"><div class="block-head-left"><span class="block-num">Block ${blk.num}</span><span class="block-dates">${fmtShort(blk.start)} – ${fmtShort(blk.end)}</span></div><span class="block-count">${tot} entr${tot!==1?'ies':'y'}</span></div>`;
+    if(tot){
+      html+=`<div class="block-body">`;
+      bv.forEach(v=>{
+        const vi=vacations.indexOf(v);
+        const{bg,tc}=getResColor(v.resident);
+        const r=residents.find(x=>x.name===v.resident);
+        const pc=getPGYColor(r?r.pgy:1);
+        const ds=v.start<blk.start?blk.start:v.start,de=v.end>blk.end?blk.end:v.end;
+        const spans=v.start<blk.start||v.end>blk.end;
+        const bd=countWeekdays(ds,de),td=countWeekdays(v.start,v.end);
+        const dn=spans?`${bd}d in block / ${td}d total`:`${bd} weekday${bd!==1?'s':''}`;
+        const rot=getRotById(v.rotation);
+        const editBtn=(mode==='edit'||mode==='admin')?`<button class="ibtn ibtn-sm" onclick="openAddVac(${vi})">Edit</button>`:'';
+        const delBtn=mode==='admin'?`<button class="ibtn ibtn-danger ibtn-sm" onclick="deleteVac(${vi})">Remove</button>`:'';
+        html+=`<div class="vac-entry">
+          <span class="tier-pill" style="background:${pc.bg};color:${pc.tc}">PGY-${r?r.pgy:'?'}</span>
+          <span class="badge" style="background:${bg};color:${tc};display:inline-block;margin-bottom:0">${v.resident}</span>
+          <span class="rot-pill" style="${rotPillStyle(v.rotation)}">${rot?rot.code:v.rotation}</span>
+          <span class="vac-dates">${fmtShort(ds)} – ${fmtShort(de)}</span>
+          <span style="font-size:10px;color:var(--text-muted);white-space:nowrap">${dn}</span>
+          ${(editBtn||delBtn)?`<div style="margin-left:auto;display:flex;gap:5px">${editBtn}${delBtn}</div>`:''}
+        </div>`;
+      });
+      bp.forEach(r=>{
+        const{bg,tc}=getResColor(r.resident);
+        const res=residents.find(x=>x.name===r.resident);
+        const pc=getPGYColor(res?res.pgy:1);
+        const ds=r.start<blk.start?blk.start:r.start,de=r.end>blk.end?blk.end:r.end;
+        const spans=r.start<blk.start||r.end>blk.end;
+        const bd=countWeekdays(ds,de),td=countWeekdays(r.start,r.end);
+        const dn=spans?`${bd}d in block / ${td}d total`:`${bd} weekday${bd!==1?'s':''}`;
+        const rot=getRotById(r.rotation);
+        html+=`<div class="vac-entry" style="background:#fffbeb;border-radius:6px;padding-left:8px">
+          <span class="tier-pill" style="background:${pc.bg};color:${pc.tc}">PGY-${res?res.pgy:'?'}</span>
+          <span class="badge" style="background:${bg};color:${tc};display:inline-block;margin-bottom:0">${r.resident}</span>
+          <span class="rot-pill" style="${rotPillStyle(r.rotation)}">${rot?rot.code:r.rotation}</span>
+          <span class="vac-dates">${fmtShort(ds)} – ${fmtShort(de)}</span>
+          <span style="font-size:10px;color:var(--text-muted);white-space:nowrap">${dn}</span>
+          <span class="status-chip status-pending">Pending</span>
+          ${mode==='admin'?`<div style="margin-left:auto;display:flex;gap:5px"><button class="ibtn ibtn-danger ibtn-sm" onclick="rejectRequest(${r.id})">Reject</button><button class="ibtn ibtn-success ibtn-sm" onclick="approveRequest(${r.id})">Approve</button></div>`:''}
+        </div>`;
+      });
+      html+=`</div>`;
+    } else {html+=`<div class="block-body"><div class="empty-block">No time off scheduled this block</div></div>`;}
+    html+=`</div>`;
+  }
+  document.getElementById('blockList').innerHTML=html;
+}
+
+// ── REQUESTS TAB
+function renderRequests(){
+  updateBadge();
+  const pending=ptoRequests.filter(r=>r.status==='pending');
+  document.getElementById('reqList').innerHTML=!pending.length
+    ?'<div class="no-reqs">No pending PTO requests.</div>'
+    :pending.map(r=>{
+      const{bg,tc}=getResColor(r.resident);
+      const res=residents.find(x=>x.name===r.resident);
+      const pc=getPGYColor(res?res.pgy:1);
+      const chg=r.type==='edit'?`<div style="font-size:11px;color:var(--text-muted);margin-top:4px"><strong>Change:</strong> ${r.oldResident}·${getRotName(r.oldRotation)}·${fmtShort(r.oldStart)}–${fmtShort(r.oldEnd)} → ${r.resident}·${getRotName(r.rotation)}·${fmtShort(r.start)}–${fmtShort(r.end)}</div>`:'';
+      return`<div class="req-card"><div class="req-head"><div class="req-head-left"><span class="tier-pill" style="background:${pc.bg};color:${pc.tc}">PGY-${res?res.pgy:'?'}</span><span class="badge" style="background:${bg};color:${tc};display:inline-block;margin-bottom:0">${r.resident}</span><span>${getRotName(r.rotation)}</span><span style="font-size:12px;font-weight:500">${fmtShort(r.start)} – ${fmtShort(r.end)}</span><span class="status-chip status-pending">Pending</span></div><div style="display:flex;gap:6px"><button class="ibtn ibtn-danger ibtn-sm" onclick="rejectRequest(${r.id})">Reject</button><button class="ibtn ibtn-success ibtn-sm" onclick="approveRequest(${r.id})">Approve</button></div></div><div class="req-body"><div class="req-meta"><span>Req #${r.id}</span><span>Submitted: ${r.submitted}</span><span>${r.type==='edit'?'Modification':'New request'}</span></div>${chg}</div></div>`;
+    }).join('');
+}
+
+// ── ROTATION SCHEDULE TAB
+function renderRotationSchedule(){
+  const pgys=[...new Set(residents.map(r=>r.pgy))].sort();
+  document.getElementById('rotPgyTabs').innerHTML=pgys.map(p=>`<button class="ibtn ibtn-sm${p===activeRotPgy?' ibtn-teal':''}" onclick="setRotPgy(${p})">PGY-${p}</button>`).join('');
+  const resForPgy=residents.filter(r=>r.pgy===activeRotPgy);
+  const grid=document.getElementById('schedGrid');
+  grid.style.gridTemplateColumns=`140px repeat(${BLOCKS.length},1fr)`;
+  let html='';
+  // Header
+  html+=`<div class="sched-header-cell" style="text-align:left;padding-left:10px;border-bottom:1px solid var(--border)">Resident</div>`;
+  BLOCKS.forEach(b=>{html+=`<div class="sched-header-cell">Blk ${b.num}<div style="font-size:8px;font-weight:400;opacity:.75;margin-top:1px">${fmtShort(b.start)}</div></div>`;});
+  // Rows
+  resForPgy.forEach(res=>{
+    html+=`<div class="sched-name-cell">${res.name}</div>`;
+    BLOCKS.forEach(b=>{
+      const val=rotationSchedule[res.name]?.[b.num]||'';
+      const rot=getRotById(val);
+      const h=val?rotHue(val):0;
+      const cellBg=rot?`hsl(${h},55%,90%)`:'transparent';
+      const cellTc=rot?`hsl(${h},50%,25%)`:'var(--text-muted)';
+      if(mode==='admin'){
+        html+=`<div class="sched-data-cell" style="background:${cellBg}"><select class="sched-select" style="color:${cellTc}" onchange="setRotAssign('${res.name}',${b.num},this.value)"><option value="">—</option>${rotations.map(r=>`<option value="${r.id}"${r.id===val?' selected':''}>${r.code}</option>`).join('')}</select></div>`;
+      } else {
+        html+=`<div class="sched-data-cell" style="background:${cellBg};color:${cellTc};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500">${rot?rot.code:'—'}</div>`;
+      }
+    });
+  });
+  if(!resForPgy.length)html+=`<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--text-muted);font-style:italic">No PGY-${activeRotPgy} residents.</div>`;
+  grid.innerHTML=html;
+}
+function setRotPgy(p){activeRotPgy=p;renderRotationSchedule();}
+function setRotAssign(name,blockNum,rotId){
+  if(!rotationSchedule[name])rotationSchedule[name]={};
+  rotationSchedule[name][blockNum]=rotId||null;
+  renderRotationSchedule();
+  scheduleSave();
+}
+
+// ── SETTINGS TAB
+function renderSettings(){
+  const pgys=[1,2,3,4];
+  document.getElementById('resPgyTabs').innerHTML=pgys.map(p=>`<button class="ibtn ibtn-sm${p===activeResPgy?' ibtn-teal':''}" onclick="setResPgy(${p})">PGY-${p}</button>`).join('');
+  // Residents list
+  const rlist=residents.filter(r=>r.pgy===activeResPgy);
+  const rl=document.getElementById('resList');
+  if(!rlist.length){rl.innerHTML=`<div style="color:var(--text-muted);font-style:italic;font-size:12px;padding:8px 0">No PGY-${activeResPgy} residents yet.</div>`;}
+  else{rl.innerHTML=rlist.map(r=>{const{bg,tc}=getResColor(r.name);const idx=residents.indexOf(r);return`<div class="item-row"><span class="badge" style="background:${bg};color:${tc};margin-bottom:0">${r.name}</span><button class="ibtn ibtn-danger ibtn-sm" style="margin-left:auto" onclick="removeResident(${idx})">Remove</button></div>`;}).join('');}
+  // Rotations list
+  const rl2=document.getElementById('rotList');
+  rl2.innerHTML=rotations.map((r,i)=>`<div class="item-row">
+    <span class="rot-pill" style="${rotPillStyle(r.id)};flex-shrink:0">${r.code}</span>
+    <span style="font-size:12px;font-weight:500;flex:1;min-width:0">${r.name}</span>
+    <span style="font-size:10px;color:var(--text-muted);white-space:nowrap">${r.vacEligible?(r.minRequired>0?'Vac (min '+r.minRequired+')':'Vac (no minimum)'):'No vac'}</span>
+    <button class="ibtn ibtn-sm" onclick="openEditRotation(${i})">Edit</button>
+    <button class="ibtn ibtn-danger ibtn-sm" onclick="removeRotation(${i})">Remove</button>
+  </div>`).join('');
+}
+function setResPgy(p){activeResPgy=p;renderSettings();}
+
+function openAddResident(){
+  addResPgyTarget=+document.getElementById('addResPgy').value;
+  document.getElementById('addResSubtitle').textContent=`Adding to PGY-${addResPgyTarget} class`;
+  document.getElementById('addResName').value='';
+  document.getElementById('addResErr').classList.add('hidden');
+  document.getElementById('addResModal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('addResName').focus(),150);
+}
+function saveResident(){
+  const name=document.getElementById('addResName').value.trim();
+  const err=document.getElementById('addResErr');err.classList.add('hidden');
+  if(!name){document.getElementById('addResErrMsg').textContent='Please enter a name.';err.classList.remove('hidden');return;}
+  if(residents.find(r=>r.name.toLowerCase()===name.toLowerCase())){document.getElementById('addResErrMsg').textContent='A resident with that name already exists.';err.classList.remove('hidden');return;}
+  residents.push({name,pgy:addResPgyTarget});
+  closeModal('addResModal');activeResPgy=addResPgyTarget;renderSettings();buildSchedule();renderCalendar();scheduleSave();
+}
+function removeResident(idx){
+  if(!confirm(`Remove ${residents[idx].name}?`))return;
+  residents.splice(idx,1);renderSettings();buildSchedule();renderCalendar();scheduleSave();
+}
+
+function setRotMinMode(noMin){
+  document.getElementById('addRotNoMin').value=noMin?'true':'';
+  document.getElementById('rotMinBtnSet').className='ibtn ibtn-sm'+(noMin?'':' ibtn-teal');
+  document.getElementById('rotMinBtnNone').className='ibtn ibtn-sm'+(noMin?' ibtn-teal':'');
+  document.getElementById('addRotMin').classList.toggle('hidden',noMin);
+  document.getElementById('rotMinHint').classList.toggle('hidden',!noMin);
+  if(noMin)document.getElementById('addRotMin').value=0;
+}
+function openAddRotation(){
+  editRotIdx=null;
+  document.getElementById('addRotTitle').textContent='Add Rotation';
+  document.getElementById('addRotSaveBtn').textContent='Add Rotation';
+  document.getElementById('addRotName').value='';document.getElementById('addRotCode').value='';
+  document.getElementById('addRotVacEl').checked=true;
+  document.getElementById('addRotMin').value=1;
+  setRotMinMode(false);
+  document.getElementById('rotMinWrap').style.display='';
+  document.getElementById('addRotErr').classList.add('hidden');
+  document.getElementById('addRotModal').classList.remove('hidden');
+  setTimeout(()=>document.getElementById('addRotName').focus(),150);
+}
+function openEditRotation(idx){
+  editRotIdx=idx;const r=rotations[idx];
+  document.getElementById('addRotTitle').textContent='Edit Rotation';
+  document.getElementById('addRotSaveBtn').textContent='Save Changes';
+  document.getElementById('addRotName').value=r.name;document.getElementById('addRotCode').value=r.code;
+  document.getElementById('addRotVacEl').checked=r.vacEligible;
+  const noMin=!r.minRequired||r.minRequired<=0;
+  document.getElementById('addRotMin').value=noMin?1:r.minRequired;
+  setRotMinMode(noMin);
+  document.getElementById('rotMinWrap').style.display=r.vacEligible?'':'none';
+  document.getElementById('addRotErr').classList.add('hidden');
+  document.getElementById('addRotModal').classList.remove('hidden');
+}
+function saveRotation(){
+  const name=document.getElementById('addRotName').value.trim();
+  const code=document.getElementById('addRotCode').value.trim().toUpperCase();
+  const vacEl=document.getElementById('addRotVacEl').checked;
+  const noMin=document.getElementById('addRotNoMin').value==='true';
+  const minR=noMin?0:(parseInt(document.getElementById('addRotMin').value)||0);
+  const err=document.getElementById('addRotErr');err.classList.add('hidden');
+  if(!name){document.getElementById('addRotErrMsg').textContent='Please enter a name.';err.classList.remove('hidden');return;}
+  if(!code){document.getElementById('addRotErrMsg').textContent='Please enter a code.';err.classList.remove('hidden');return;}
+  const dup=rotations.find((r,i)=>r.code===code&&i!==editRotIdx);
+  if(dup){document.getElementById('addRotErrMsg').textContent='That code is already in use.';err.classList.remove('hidden');return;}
+  if(editRotIdx!==null)rotations[editRotIdx]={...rotations[editRotIdx],name,code,vacEligible:vacEl,minRequired:minR};
+  else rotations.push({id:code,name,code,vacEligible:vacEl,minRequired:minR});
+  closeModal('addRotModal');renderSettings();scheduleSave();
+}
+function removeRotation(idx){if(!confirm(`Remove rotation "${rotations[idx].name}"?`))return;rotations.splice(idx,1);renderSettings();scheduleSave();}
+
+// ── STATS
+function renderStats(){
+  const dates=allDates();
+  const P1=residents.filter(r=>r.pgy===1).map(r=>r.name);
+  const P2=residents.filter(r=>r.pgy===2).map(r=>r.name);
+  const wd1=Object.fromEntries(P1.map(r=>[r,0])),we1=Object.fromEntries(P1.map(r=>[r,0]));
+  const wd2=Object.fromEntries(P2.map(r=>[r,0])),we2=Object.fromEntries(P2.map(r=>[r,0]));
+  for(const d of dates){
+    const e=schedule[d.k];if(!e)continue;const w=isWE(d.y,d.m,d.d);
+    const pgy1=getResPGY(e.p1),pgy2=getResPGY(e.bkp1);
+    if(e.p1){if(pgy1===1){if(w)we1[e.p1]=(we1[e.p1]||0)+1;else wd1[e.p1]=(wd1[e.p1]||0)+1;}else if(pgy1===2){if(w)we2[e.p1]=(we2[e.p1]||0)+1;else wd2[e.p1]=(wd2[e.p1]||0)+1;}}
+    if(e.bkp1){if(pgy2===1){if(w)we1[e.bkp1]=(we1[e.bkp1]||0)+1;else wd1[e.bkp1]=(wd1[e.bkp1]||0)+1;}else if(pgy2===2){if(w)we2[e.bkp1]=(we2[e.bkp1]||0)+1;else wd2[e.bkp1]=(wd2[e.bkp1]||0)+1;}}
+    if(e.p2)we2[e.p2]=(we2[e.p2]||0)+1;
+    if(e.bkp2)we2[e.bkp2]=(we2[e.bkp2]||0)+1;
+  }
+  function mkGrid(res,wd,we,el){document.getElementById(el).innerHTML=res.map(r=>{const{bg,tc}=getResColor(r);return`<div class="stat-card"><div class="stat-res"><span class="badge" style="background:${bg};color:${tc};margin-bottom:0;font-size:11px;font-weight:600">${r}</span></div><div class="stat-row"><span class="stat-label">Weekday</span><span class="stat-val weekday">${wd[r]||0}</span></div><hr class="stat-divider"><div class="stat-row"><span class="stat-label">Wknd/Hol</span><span class="stat-val weekend">${we[r]||0}</span></div><hr class="stat-divider"><div class="stat-row"><span class="stat-label">Total</span><span class="stat-val total">${(wd[r]||0)+(we[r]||0)}</span></div></div>`;}).join('');}
+  mkGrid(P2,wd2,we2,'statsGrid2');mkGrid(P1,wd1,we1,'statsGrid1');
+  const pgys=[...new Set(residents.map(r=>r.pgy))].sort();
+  document.getElementById('ptoStatsContainer').innerHTML=pgys.map(pgy=>{
+    const limit=pgy===1?15:20;
+    const res=residents.filter(r=>r.pgy===pgy).map(r=>r.name);
+    return`<div class="stats-section-head" style="margin-top:24px">PGY-${pgy} PTO Usage <span style="font-size:11px;font-weight:500;color:var(--text-muted);margin-left:6px">(max ${limit} weekdays)</span></div>
+    <div class="stats-grid">${res.map(r=>{const used=getPTOUsed(r),pct=Math.min(100,Math.round(used/limit*100));const bc=used>limit?'#c0392b':used/limit>0.8?'#c9933a':'#1a6b6b';const{bg,tc}=getResColor(r);return`<div class="stat-card"><div class="stat-res"><span class="badge" style="background:${bg};color:${tc};margin-bottom:0;font-size:11px;font-weight:600">${r}</span></div><div class="stat-row"><span class="stat-label">Used</span><span class="stat-val" style="color:${bc}">${used}</span></div><div class="stat-row"><span class="stat-label">Remaining</span><span class="stat-val" style="color:var(--text-muted)">${Math.max(0,limit-used)}</span></div><div class="stat-row"><span class="stat-label">Limit</span><span class="stat-val total">${limit}</span></div><div style="margin-top:8px;height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${bc};border-radius:3px"></div></div></div>`;}).join('')}</div>`;
+  }).join('');
+}
+
+// ── INIT — load any saved shared state, then show lock screen
+(async function init(){
+  const loaded=await loadState();
+  if(loaded){
+    if(!schedule||!Object.keys(schedule).length)buildSchedule();
+    renderCalendar();
+  } else {
+    // No saved state yet — first run, save current defaults so the server has something
+    scheduleSave();
+  }
+  const pwField=document.getElementById('lockPw');
+  pwField.disabled=false;
+  pwField.placeholder='Enter password…';
+  pwField.focus();
+})();
+</script>
+</body>
+</html>
